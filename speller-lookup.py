@@ -206,18 +206,23 @@ def build_rows(conn, dict_key):
                 note += Markup(f' <span class=mod-in>in {escape(tag)}</span>')
             note += Markup(f' on {escape(str(date_str))} (<a href="{escape(hash_url)}">{escape(hash[:7])}</a>)')
             notes.append(note)
+        found_larger = False
         def check_larger(msg):
+            nonlocal found_larger
             if word not in larger_dict: return False
             notes.append(msg.format(DICTS[larger_key].name))
             conn.execute(f"insert or ignore into matching_entries select word_id, 2, 'other' from exact where {larger_key} and orig_word = ?", (word,))
+            found_larger = True
             return True
         def check_esdb(msg):
+            nonlocal found_larger
             if word not in esdb_exact: return False
             notes.append(msg)
             conn.execute("insert or ignore into matching_entries select word_id, 2, 'other' from in_esdb where exact and orig_word = ?", (word,))
+            found_larger = True
             return True
         if code == '-':
-            status = f'in {dict_display}'
+            status = f'found'
             conn.execute(f"insert or ignore into matching_entries select word_id, 1, 'match' from exact where {dict_key} and orig_word = ?", (word,))
         elif code == '!':
             status = 'filtered'
@@ -267,11 +272,16 @@ def build_rows(conn, dict_key):
 
         word = TableCell(word, 'word-default')
 
-        if status == 'filtered':
-            footnotes.add('*')
-            status = Markup('filtered<sup>*</sup>')
-        if status == 'missing':
-            status = TableCell(status, 'status-missing')
+        if status == 'found':
+            status = Markup(f'<span class=status-found>found</span> in {dict_display}')
+        elif status == 'filtered':
+            #footnotes.add('*')
+            status = Markup(f'<span class=status-filtered>filtered</span> out of {dict_display}')
+        elif status == 'missing' and found_larger:
+            status = Markup(f'<span class=status-missing>missing</span> from {dict_display}')
+        elif status == 'missing':
+            status = Markup(f'<span class=status-missing>missing</span>')
+
 
         entry_rows = list(get_entry_info(conn))
         poses_used.update(r[1] for r in entry_rows if r[1])
@@ -324,6 +334,8 @@ table             {{ line-height: 100%; }}
 .mod-what         {{ font-weight: bold; }}
 .mod-in           {{ font-weight: bold; }}
 .word-default     {{ font-weight: bold; }}
+.status-found     {{ font-weight: bold; }}
+.status-filtered  {{ font-weight: bold; }}
 .status-missing   {{ font-weight: bold; }}
 .entry-match    {{ }}
 .entry-filtered {{ text-decoration: line-through; }}
