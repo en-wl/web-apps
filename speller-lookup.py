@@ -273,14 +273,14 @@ def build_rows(conn, dict_key):
         word = TableCell(word, 'word-default')
 
         if status == 'found':
-            status = Markup(f'<span class=status-found>found</span> in {dict_display}')
+            status = TableCell(f'<b>found</b> in {dict_display}', 'status-found')
         elif status == 'filtered':
             #footnotes.add('*')
-            status = Markup(f'<span class=status-filtered>filtered</span> out of {dict_display}')
+            status = TableCell(f'<b>filtered</b> out of {dict_display}', 'status-filtered')
         elif status == 'missing' and found_larger:
-            status = Markup(f'<span class=status-missing>missing</span> from {dict_display}')
+            status = TableCell(f'<b>missing</b> from {dict_display}', 'status-missing')
         elif status == 'missing':
-            status = Markup(f'<span class=status-missing>missing</span>')
+            status = TableCell(f'<b>missing</b>', 'status-missing')
 
 
         entry_rows = list(get_entry_info(conn))
@@ -330,13 +330,16 @@ else:
     with open('style.css') as f:
         INLINE_STYLE = f'''<style>
 {f.read()}
-table             {{ line-height: 100%; }}
-.mod-what         {{ font-weight: bold; }}
-.mod-in           {{ font-weight: bold; }}
-.word-default     {{ font-weight: bold; }}
-.status-found     {{ font-weight: bold; }}
-.status-filtered  {{ font-weight: bold; }}
-.status-missing   {{ font-weight: bold; }}
+table           {{ line-height: 100%; }}
+.mod-what       {{ font-weight: bold; }}
+.mod-in         {{ font-weight: bold; }}
+.word-default   {{ font-weight: bold; }}
+.status-found      {{ }}
+.status-found    b {{ }}
+.status-filtered   {{ color: darkblue; }}
+.status-filtered b {{ }}
+.status-missing    {{ color: darkred; }}
+.status-missing  b {{ }}
 .entry-match    {{ }}
 .entry-filtered {{ text-decoration: line-through; }}
 .entry-approx   {{ color: #404040; font-style: italic; }}
